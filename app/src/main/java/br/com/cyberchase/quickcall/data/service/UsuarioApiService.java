@@ -77,8 +77,7 @@ public class UsuarioApiService {
         client.delete("/usuario/" + id);
     }
 
-    // O servidor pode mandar "ADMIN", "TECNICO", "TÉCNICO", "USUARIO"...
-    // Aqui convertemos para os 3 perfis do app, sem travar se vier outro nome.
+
     private TipoPerfil converterPerfil(String nome) {
         String n = nome.toUpperCase().replace("É", "E");
         if (n.startsWith("ADMIN")) {
@@ -109,6 +108,17 @@ public class UsuarioApiService {
         String tipoPerfil = json.optString("tipoPerfil", null);
         if (tipoPerfil != null && !tipoPerfil.isBlank() && !"null".equalsIgnoreCase(tipoPerfil)) {
             usuario.setTipoPerfil(converterPerfil(tipoPerfil));
+        }
+
+        if (!json.isNull("idPerfil")) {
+            int idPerfil = json.optInt("idPerfil");
+            if (idPerfil == 1) {
+                usuario.setTipoPerfil(TipoPerfil.ADMINISTRADOR);
+            } else if (idPerfil == 2) {
+                usuario.setTipoPerfil(TipoPerfil.TECNICO);
+            } else if (idPerfil == 3) {
+                usuario.setTipoPerfil(TipoPerfil.SOLICITANTE);
+            }
         }
         usuario.setSetorId(json.isNull("setorId") ? null : json.getLong("setorId"));
         usuario.setMatriculaOuRegistro(json.isNull("matriculaOuRegistro") ? null : json.getString("matriculaOuRegistro"));
